@@ -129,6 +129,7 @@ router.post(
  *       - in: header
  *         name: user-email
  *         required: true
+ *         description: E-mail do usuário autenticado (médico ou administrador)
  *     requestBody:
  *       content:
  *         application/json:
@@ -142,12 +143,26 @@ router.post(
  *               birthDate:
  *                 type: string
  *                 format: date
+ *               susId:
+ *                 type: string
+ *               cpf:
+ *                 type: string
+ *                 example: "111.222.333-44"  # Exemplo de CPF formatado
+ *               phone:
+ *                 type: string
+ *                 example: "(81) 91234-5678"  # Exemplo de número de telefone com DDD
  *               status:
  *                 type: string
  *                 enum: [Ativo, Suspenso]
  *     responses:
  *       201:
- *         description: Paciente criado
+ *         description: Paciente criado com sucesso
+ *       400:
+ *         description: Erro de validação (por exemplo, dados faltando ou mal formatados)
+ *       401:
+ *         description: Não autorizado (usuário não autenticado)
+ *       500:
+ *         description: Erro no servidor
  */
 router.post(
   '/users/patient',
@@ -279,43 +294,40 @@ router.post(
  * @swagger
  * /exams/result:
  *   post:
- *     summary: Gera o PDF do Laudo Médico
+ *     summary: Gera o PDF do Laudo Médico (Mental Clinic)
  *     tags: [Exames]
  *     parameters:
  *       - in: header
  *         name: user-email
  *         required: true
- *         description: Email do médico logado
+ *         description: E-mail do médico logado
  *     requestBody:
  *       content:
  *         application/json:
  *           schema:
  *             type: object
  *             properties:
- *               patientEmail:
+ *               susId:
  *                 type: string
- *                 description: Email do paciente examinado
+ *                 description: ID SUS do paciente
  *     responses:
  *       200:
- *         description: Arquivo PDF retornado
+ *         description: Arquivo PDF retornado com sucesso
  *         content:
  *           application/pdf:
  *             schema:
  *               type: string
  *               format: binary
  *       400:
- *         description: Erro ao gerar laudo
- *       401:
- *         description: Não autorizado (usuário não autenticado)
+ *         description: Erro ao gerar o laudo (dados inválidos ou mal formatados)
+ *       403:
+ *         description: Apenas profissionais podem gerar laudos
  *       404:
- *         description: Paciente não encontrado
+ *         description: Paciente não encontrado com o ID SUS fornecido
  *       500:
- *         description: Erro no servidor
+ *         description: Erro no servidor ao tentar gerar o PDF
  */
-router.post(
-  '/exams/result',
-  AuthMiddleware,
-  ReportController.generateReport
-);
+router.post('/exams/result', AuthMiddleware, ReportController.generateReport);
+
 
 export default router;

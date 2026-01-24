@@ -44,7 +44,11 @@ class UserRepository {
     this.users.splice(userIndex, 1);
     return true;
   }
-  
+
+  findBySusId(susId: string): User | undefined {
+    return this.users.find(user => user.susId === susId);
+  }
+
   // ADICIONE ESTE NOVO MÉTODO:
   count(): number {
     return this.users.length;

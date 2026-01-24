@@ -65,20 +65,34 @@ class UserController {
 
   // 3. Cadastrar Paciente
   createPatient(req: Request, res: Response) {
-    const { name, email, birthDate, status } = req.body;
+    // Adicionamos cpf e phone na desestruturação
+    const { name, email, birthDate, status, susId, cpf, phone } = req.body; 
 
-    if (!name || !email || !birthDate || !status) {
-      return res.status(400).json({ message: "Todos os campos do paciente são obrigatórios." });
+    if (!name || !email || !birthDate || !status || !susId) {
+      return res.status(400).json({ message: "Campos obrigatórios faltando." });
     }
+
+    // Validação de 15 dígitos
+    if (susId.length > 15) {
+      return res.status(400).json({ message: "O ID SUS deve ter no máximo 15 dígitos." });
+    }
+
+    // Validação de duplicidade de ID SUS
+    if (UserRepository.findBySusId(susId)) {
+      return res.status(409).json({ message: "Já existe um paciente cadastrado com este ID SUS." });
+    }
+
     if (UserRepository.findByEmail(email)) return res.status(409).json({ message: "E-mail já existe." });
 
-    // Paciente criado sem senha inicialmente (ou lógica de primeiro acesso futura)
     const newUser = UserRepository.create({
       name, email,
       birthDate,
-      status, // Ativo ou Suspenso
+      status,
+      susId,
+      cpf: cpf || '000.000.000-00', // Valor padrão se não enviar
+      phone: phone || '(00) 00000-0000', // Valor padrão
       profile: UserProfile.PATIENT,
-      permissionLevel: PermissionLevel.READ_ONLY // Padrão para pacientes
+      permissionLevel: PermissionLevel.READ_ONLY
     });
 
     return res.status(201).json({ message: "Paciente criado.", user: newUser });

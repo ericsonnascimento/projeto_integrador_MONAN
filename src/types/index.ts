@@ -23,6 +23,11 @@ export interface User {
   // Novos Atributos Específicos
   crm?: string; // Apenas Profissional
   networkCredential?: string; // Apenas Profissional
-  birthDate?: string; // Apenas Paciente
   status?: 'Ativo' | 'Suspenso'; // Profissional e Paciente
+
+  susId?: string;
+  birthDate?: string; // Formato YYYY-MM-DD
+  cpf?: string;      // Novo
+  phone?: string;    // Novo
+  gender?: 'M' | 'F'; // Novo (para decidir o avatar, opcional)
 }
