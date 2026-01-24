@@ -3,6 +3,7 @@ import { Router } from 'express';
 import AuthController from '../controllers/AuthController';
 import UserController from '../controllers/UserController';
 import { AuthMiddleware } from '../middlewares/AuthMiddleware';
+import ReportController from '../controllers/ReportController';
 
 const router = Router();
 
@@ -241,6 +242,80 @@ router.delete(
   '/users/:id',
   AuthMiddleware,
   UserController.deleteUser
+);
+
+// =======================
+// ÁREA DE EXAMES E LAUDOS
+// =======================
+
+/**
+ * @swagger
+ * /exams/submit:
+ *   post:
+ *     summary: Submeter exame EEG para IA
+ *     tags: [Exames]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *         description: Email do médico logado
+ *     responses:
+ *       200:
+ *         description: Exame enviado com sucesso
+ *       400:
+ *         description: Erro ao submeter exame
+ *       401:
+ *         description: Não autorizado (usuário não autenticado)
+ *       500:
+ *         description: Erro no servidor
+ */
+router.post(
+  '/exams/submit',
+  AuthMiddleware,
+  ReportController.submitExam
+);
+
+/**
+ * @swagger
+ * /exams/result:
+ *   post:
+ *     summary: Gera o PDF do Laudo Médico
+ *     tags: [Exames]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *         description: Email do médico logado
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               patientEmail:
+ *                 type: string
+ *                 description: Email do paciente examinado
+ *     responses:
+ *       200:
+ *         description: Arquivo PDF retornado
+ *         content:
+ *           application/pdf:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       400:
+ *         description: Erro ao gerar laudo
+ *       401:
+ *         description: Não autorizado (usuário não autenticado)
+ *       404:
+ *         description: Paciente não encontrado
+ *       500:
+ *         description: Erro no servidor
+ */
+router.post(
+  '/exams/result',
+  AuthMiddleware,
+  ReportController.generateReport
 );
 
 export default router;

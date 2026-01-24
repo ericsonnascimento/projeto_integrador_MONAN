@@ -6,11 +6,8 @@
 
 ## Criação do Primeiro Usuário Administrador
 
-1. No arquivo src/routes/user.routes.ts, na rota de criar admin:<br/>
-2. Remova AuthMiddleware momentaneamente.<br/>
-3. Crie o primeiro Admin via Swagger.<br/>
-4. Coloque AuthMiddleware de volta.<br/>
-5. Use o email desse primeiro Admin no Header para criar os Profissionais e Pacientes.<br/>
+1. O primeiro admin será criado sem restrinções de acesso
+2. Ao criar o segundo admin, será necessário a validação no cabeçalho com o email do primeiro
 
 ## Arquiteturta do Projeto
 
