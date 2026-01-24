@@ -12,7 +12,7 @@ app.use(express.json());
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Rotas da API
-app.use('/users', userRoutes);
+app.use('/', userRoutes);
 
 app.get('/', (req, res) => {
   res.send('Vá para /api-docs para ver a documentação.');

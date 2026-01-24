@@ -1,65 +1,20 @@
 // src/routes/user.routes.ts
 import { Router } from 'express';
 import AuthController from '../controllers/AuthController';
+import UserController from '../controllers/UserController';
 import { AuthMiddleware } from '../middlewares/AuthMiddleware';
 
 const router = Router();
 
-/**
- * @swagger
- * components:
- *   securitySchemes:
- *     UserEmailAuth:
- *       type: apiKey
- *       in: header
- *       name: user-email
- *   schemas:
- *     User:
- *       type: object
- *       required:
- *         - name
- *         - email
- *         - password
- *         - profile
- *         - permissionLevel
- *       properties:
- *         name:
- *           type: string
- *         email:
- *           type: string
- *         password:
- *           type: string
- *         profile:
- *           type: string
- *           enum: [Administrador, Profissional, Paciente]
- *         permissionLevel:
- *           type: string
- *           enum: [Acesso Total, Acesso Limitado, Somente Leitura]
- */
+// =======================
+// ÁREA PÚBLICA (AUTH)
+// =======================
 
 /**
  * @swagger
- * /users/register:
+ * /auth/login:
  *   post:
- *     summary: Cadastra um novo usuário
- *     tags: [Autenticação]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/User'
- *     responses:
- *       201:
- *         description: Criado
- */
-router.post('/register', AuthController.register);
-
-/**
- * @swagger
- * /users/login:
- *   post:
- *     summary: Login
+ *     summary: Login no sistema
  *     tags: [Autenticação]
  *     requestBody:
  *       required: true
@@ -74,60 +29,38 @@ router.post('/register', AuthController.register);
  *                 type: string
  *     responses:
  *       200:
- *         description: Logado
+ *         description: Login realizado
  */
-router.post('/login', AuthController.login);
+router.post('/auth/login', AuthController.login);
 
 /**
  * @swagger
- * /users/logout:
+ * /auth/logout:
  *   post:
- *     summary: Logout
+ *     summary: Logout do sistema
  *     tags: [Autenticação]
  *     responses:
  *       200:
- *         description: Logout OK
+ *         description: Logout realizado
  */
-router.post('/logout', AuthController.logout);
+router.post('/auth/logout', AuthController.logout);
 
-// --- ROTAS PROTEGIDAS (Exigem Header user-email) ---
+// =======================
+// ÁREA PROTEGIDA (CADASTROS)
+// Requer Header: user-email
+// =======================
 
 /**
  * @swagger
- * /users:
- *   get:
- *     summary: Lista usuários (Admin vê todos, Profissional vê pacientes)
- *     tags: [Gestão]
+ * /users/admin:
+ *   post:
+ *     summary: Cria um novo Administrador (Público se for o primeiro, protegido depois)
+ *     tags: [Cadastro Específico]
  *     parameters:
  *       - in: header
  *         name: user-email
- *         schema:
- *           type: string
- *         required: true
- *         description: E-mail do usuário logado (Simulação de Token)
- *     responses:
- *       200:
- *         description: Lista retornada
- *       403:
- *         description: Acesso negado
- */
-router.get('/', AuthMiddleware, AuthController.listUsers);
-
-/**
- * @swagger
- * /users/{id}:
- *   put:
- *     summary: Edita usuário
- *     tags: [Gestão]
- *     parameters:
- *       - in: header
- *         name: user-email
- *         required: true
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
+ *         required: false
+ *         description: Obrigatório apenas se já houver admins cadastrados.
  *     requestBody:
  *       content:
  *         application/json:
@@ -136,17 +69,124 @@ router.get('/', AuthMiddleware, AuthController.listUsers);
  *             properties:
  *               name:
  *                 type: string
+ *               email:
+ *                 type: string
  *               password:
  *                 type: string
- *               profile:
+ *     responses:
+ *       201:
+ *         description: Admin criado
+ */
+router.post('/users/admin', UserController.createAdmin);
+
+/**
+ * @swagger
+ * /users/professional:
+ *   post:
+ *     summary: Cria um novo Profissional
+ *     tags: [Cadastro Específico]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
  *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               crm:
+ *                 type: string
+ *               networkCredential:
+ *                 type: string
+ *               status:
+ *                 type: string
+ *                 enum: [Ativo, Suspenso]
+ *     responses:
+ *       201:
+ *         description: Profissional criado
+ */
+router.post(
+  '/users/professional',
+  AuthMiddleware,
+  UserController.createProfessional
+);
+
+/**
+ * @swagger
+ * /users/patient:
+ *   post:
+ *     summary: Cria um novo Paciente
+ *     tags: [Cadastro Específico]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               birthDate:
+ *                 type: string
+ *                 format: date
+ *               status:
+ *                 type: string
+ *                 enum: [Ativo, Suspenso]
+ *     responses:
+ *       201:
+ *         description: Paciente criado
+ */
+router.post(
+  '/users/patient',
+  AuthMiddleware,
+  UserController.createPatient
+);
+
+// =======================
+// CRUD DE USUÁRIOS (GESTÃO)
+// =======================
+
+/**
+ * @swagger
+ * /users:
+ *   get:
+ *     summary: Lista usuários (Admin vê todos, Profissional vê pacientes)
+ *     tags: [Gestão de Usuários]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *         description: E-mail do usuário logado
  *     responses:
  *       200:
- *         description: Atualizado
- *
- *   delete:
- *     summary: Deleta usuário (Apenas Admin)
- *     tags: [Gestão]
+ *         description: Lista retornada com sucesso
+ *       403:
+ *         description: Acesso negado
+ */
+router.get(
+  '/users',
+  AuthMiddleware,
+  UserController.listUsers
+);
+
+/**
+ * @swagger
+ * /users/{id}:
+ *   put:
+ *     summary: Edita dados de um usuário
+ *     tags: [Gestão de Usuários]
  *     parameters:
  *       - in: header
  *         name: user-email
@@ -154,11 +194,53 @@ router.get('/', AuthMiddleware, AuthController.listUsers);
  *       - in: path
  *         name: id
  *         required: true
+ *         description: ID do usuário a ser editado
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               status:
+ *                 type: string
  *     responses:
  *       200:
- *         description: Deletado
+ *         description: Usuário atualizado
+ *       403:
+ *         description: Permissão insuficiente
  */
-router.put('/:id', AuthMiddleware, AuthController.updateUser);
-router.delete('/:id', AuthMiddleware, AuthController.deleteUser);
+router.put(
+  '/users/:id',
+  AuthMiddleware,
+  UserController.updateUser
+);
+
+/**
+ * @swagger
+ * /users/{id}:
+ *   delete:
+ *     summary: Exclui um usuário (Apenas Admin)
+ *     tags: [Gestão de Usuários]
+ *     parameters:
+ *       - in: header
+ *         name: user-email
+ *         required: true
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID do usuário a ser excluído
+ *     responses:
+ *       200:
+ *         description: Usuário excluído
+ *       403:
+ *         description: Apenas admin pode excluir
+ */
+router.delete(
+  '/users/:id',
+  AuthMiddleware,
+  UserController.deleteUser
+);
 
 export default router;

@@ -3,7 +3,14 @@
 <h2>Configuração preliminares</h2>
 
 1. npm install # Instala as dependências do package.json
-2. 
+
+## Criação do Primeiro Usuário Administrador
+
+1. No arquivo src/routes/user.routes.ts, na rota de criar admin:<br/>
+2. Remova AuthMiddleware momentaneamente.<br/>
+3. Crie o primeiro Admin via Swagger.<br/>
+4. Coloque AuthMiddleware de volta.<br/>
+5. Use o email desse primeiro Admin no Header para criar os Profissionais e Pacientes.<br/>
 
 ## Arquiteturta do Projeto
 

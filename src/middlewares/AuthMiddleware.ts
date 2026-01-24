@@ -2,6 +2,8 @@
 import { Request, Response, NextFunction } from 'express';
 import UserRepository from '../repositories/UserRepository';
 
+
+
 // Estendendo a tipagem do Express para incluir o user
 declare global {
   namespace Express {
