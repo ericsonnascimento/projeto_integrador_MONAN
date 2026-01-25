@@ -1,4 +1,5 @@
-// src/routes/user.routes.ts
+// Documentação exibida no localhost:3000/api-docs/ com explicações sobre o acesso aos endpoints
+
 import { Router } from 'express';
 import AuthController from '../controllers/AuthController';
 import UserController from '../controllers/UserController';

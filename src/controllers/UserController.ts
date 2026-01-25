@@ -1,4 +1,5 @@
-// src/controllers/UserController.ts
+// Controllers relacionados ao Administrador, Profissional e Paciente (Atualiza, lista e exclui)
+
 import { Request, Response } from 'express';
 import UserRepository from '../repositories/UserRepository';
 import { UserProfile, PermissionLevel } from '../types';

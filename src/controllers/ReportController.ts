@@ -1,4 +1,5 @@
-// src/controllers/ReportController.ts
+// Controllers relacionados a criação do PDF "Laudo"
+
 import { Request, Response } from 'express';
 import PDFDocument from 'pdfkit';
 import UserRepository from '../repositories/UserRepository';

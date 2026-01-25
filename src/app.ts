@@ -1,4 +1,4 @@
-// src/app.ts
+// Relciona rotas simples para o direcionamento do "/" e "/api-docs"
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import userRoutes from './routes/user.routes';

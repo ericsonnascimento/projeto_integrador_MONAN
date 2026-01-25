@@ -1,4 +1,5 @@
-// src/server.ts
+// Código que inicializa o Express como servidor da aplicação
+
 import { app } from './app';
 
 const port = 3000;

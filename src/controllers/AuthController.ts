@@ -1,4 +1,5 @@
-// src/controllers/AuthController.ts
+// Controllers relacionados ao login e logout
+
 import { Request, Response } from 'express';
 import UserRepository from '../repositories/UserRepository';
 

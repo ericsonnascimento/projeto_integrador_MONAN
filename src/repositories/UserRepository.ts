@@ -1,4 +1,5 @@
-// src/repositories/UserRepository.ts
+// Banco de dados em memória (In-Memory Repository)
+
 import { User } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -49,7 +50,6 @@ class UserRepository {
     return this.users.find(user => user.susId === susId);
   }
 
-  // ADICIONE ESTE NOVO MÉTODO:
   count(): number {
     return this.users.length;
   }

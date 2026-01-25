@@ -1,8 +1,7 @@
-// src/middlewares/AuthMiddleware.ts
+// Simulando autenticação via Header através do "email", obriga quando solicitado um acesso restrito.
+
 import { Request, Response, NextFunction } from 'express';
 import UserRepository from '../repositories/UserRepository';
-
-
 
 // Estendendo a tipagem do Express para incluir o user
 declare global {

@@ -1,4 +1,5 @@
-// src/swagger.ts
+// Configuração da biblioteca swagger voltada a aplicação.
+
 import swaggerJsdoc from 'swagger-jsdoc';
 
 const options = {

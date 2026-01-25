@@ -1,8 +1,8 @@
-// src/types/index.ts
+// Define a forma que os seus dados devem ter, como um "Dicionário de Dados" ou o "Contrato" do sistema
 
 export enum UserProfile {
   ADMIN = 'Administrador',
-  PROFESSIONAL = 'Profissional', // Corrigi para Profissional (para diferenciar do Admin)
+  PROFESSIONAL = 'Profissional', 
   PATIENT = 'Paciente'
 }
 
@@ -27,7 +27,7 @@ export interface User {
 
   susId?: string;
   birthDate?: string; // Formato YYYY-MM-DD
-  cpf?: string;      // Novo
-  phone?: string;    // Novo
-  gender?: 'M' | 'F'; // Novo (para decidir o avatar, opcional)
+  cpf?: string;      // Apenas Paciente
+  phone?: string;    // Apenas Paciente
+  gender?: 'M' | 'F'; // Apenas Paciente
 }
